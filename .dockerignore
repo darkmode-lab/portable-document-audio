@@ -1,0 +1,9 @@
+dev/
+models/
+**/__pycache__
+*.tar
+*.tar.gz
+.built-*
+screenshots/
+logo/
+samples/

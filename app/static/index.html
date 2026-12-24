@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>PDA</title>
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="side-head">
+      <span class="brand"><svg class="logo" viewBox="30 30 48 48" aria-hidden="true"><path d="M36,50v8 M45,42v24 M54,35v38 M63,45v18 M72,51v6"/></svg>PDA</span>
+      <button id="sideClose" class="icon phone-only" title="Back to the reader">×</button>
+    </div>
+    <h1 class="lib-title">Library</h1>
+    <div class="lib-actions">
+      <button id="openBtn" class="btn primary" title="Open a PDF, Word document or EPUB"><span class="plus">+</span> Open file</button>
+      <input id="fileInput" type="file" accept=".pdf,.docx,.epub,.txt,.md" hidden>
+    </div>
+    <section id="nomadSection" hidden>
+      <h3>From your NOMAD</h3>
+      <div class="src-btns">
+        <button id="booksBtn" class="btn pill" hidden title="Open a book from NOMAD's books folder">
+          <svg viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h10"/></svg>Books folder</button>
+        <button id="kiwixBtn" class="btn pill" hidden title="Read an article from the Information Library">
+          <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18"/></svg>Information Library</button>
+      </div>
+    </section>
+    <section>
+      <h3>All documents</h3>
+      <ul id="library" class="list"></ul>
+    </section>
+    <section id="chaptersSection" hidden>
+      <h3>Contents</h3>
+      <ul id="chapters" class="list chapters"></ul>
+    </section>
+    <p class="about"><span id="convStatus"></span><br>PDA <span id="version"></span> · <a href="/api/source" download>Source code</a> (AGPL-3.0)</p>
+  </aside>
+
+  <main id="main">
+    <header id="topbar">
+      <button id="sideToggle" class="icon" title="Show or hide the library">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="now">
+        <div class="caps">Now playing</div>
+        <div id="docTitle">No document open</div>
+      </div>
+      <div class="top-tools">
+        <button id="smaller" class="icon txt" title="Smaller text">A−</button>
+        <button id="bigger" class="icon txt" title="Larger text">A+</button>
+        <button id="notesToggle" class="btn pill" title="Notes (N adds the current sentence)">
+          <svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z M9 10h6 M9 14h6"/></svg>Notes</button>
+        <button id="downloadBtn" class="icon" title="Download as MP3" disabled>
+          <svg viewBox="0 0 24 24"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="scroller">
+      <article id="reader">
+        <div id="welcome">
+          <svg class="hero" viewBox="30 30 48 48" aria-hidden="true"><path d="M36,50v8 M45,42v24 M54,35v38 M63,45v18 M72,51v6"/></svg>
+          <h1>Drop a document here</h1>
+          <p>PDF, Word (.docx), EPUB, or plain text. It's read aloud by your NOMAD; nothing leaves it.</p>
+          <p class="touch-hide">Or open a book or article from your NOMAD in the library panel.</p>
+          <p class="keys touch-hide"><kbd>Space</kbd> play / pause &nbsp; <kbd>←</kbd><kbd>→</kbd> previous / next sentence &nbsp; <kbd>N</kbd> quote into notes</p>
+          <p class="keys">Click any sentence to start reading from there. Your place is remembered.</p>
+        </div>
+      </article>
+    </div>
+    <button id="followBtn" hidden>↓ Back to where it's reading</button>
+
+    <footer id="player">
+      <div class="progress">
+        <div id="wave" class="wave" title="Drag to jump"></div>
+        <input id="seek" type="range" min="0" max="0" value="0" disabled hidden>
+        <div id="progressText">&nbsp;</div>
+      </div>
+      <div class="player-row">
+        <div class="settings lset">
+          <label class="pill sel" title="Speed">
+            <svg viewBox="0 0 24 24"><path d="M4.5 17a8 8 0 1 1 15 0 M12 13l4-4"/></svg>
+            <select id="rate">
+              <option value="0.8">0.8x speed</option><option value="0.9">0.9x speed</option>
+              <option value="1" selected>1x speed</option><option value="1.1">1.1x speed</option>
+              <option value="1.2">1.2x speed</option><option value="1.3">1.3x speed</option>
+              <option value="1.5">1.5x speed</option><option value="1.75">1.75x speed</option>
+              <option value="2">2x speed</option>
+            </select>
+          </label>
+        </div>
+        <div class="controls">
+          <button id="prevBtn" class="icon tr" title="Back a sentence (←)">
+            <svg viewBox="0 0 24 24" class="fill"><path d="M6 5h2v14H6z M19 5v14L9 12z"/></svg>
+          </button>
+          <button id="playBtn" class="play" title="Play / pause (Space)" disabled>
+            <svg viewBox="0 0 24 24" class="fill i-play"><path d="M8 5v14l11-7z"/></svg>
+            <svg viewBox="0 0 24 24" class="fill i-pause"><path d="M7 5h3.5v14H7z M13.5 5H17v14h-3.5z"/></svg>
+          </button>
+          <button id="nextBtn" class="icon tr" title="Next sentence (→)">
+            <svg viewBox="0 0 24 24" class="fill"><path d="M16 5h2v14h-2z M5 5v14l10-7z"/></svg>
+          </button>
+        </div>
+        <div class="settings rset">
+          <label class="pill sel" title="Voice">
+            <svg viewBox="0 0 24 24"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z M6 11a6 6 0 0 0 12 0 M12 17v3"/></svg>
+            <select id="voice"></select>
+          </label>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <aside id="notes" hidden>
+    <div class="notes-head">
+      <h3>Notes</h3>
+      <button id="quoteBtn" class="btn pill" title="Add the current sentence as a quote (N)">+ Quote</button>
+      <button id="exportBtn" class="btn pill" title="Save notes as a Markdown file">Export</button>
+    </div>
+    <textarea id="notesText" placeholder="Your notes for this document. They save automatically."></textarea>
+    <label class="check"><input type="checkbox" id="pauseOnType" checked> Pause reading while I type</label>
+    <div id="notesStatus"></div>
+  </aside>
+</div>
+
+<div id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="sheet-head">
+      <h2 id="modalTitle"></h2>
+      <button id="modalClose" class="icon" title="Close">×</button>
+    </div>
+    <div id="modalTools"></div>
+    <ul id="modalList" class="list"></ul>
+  </div>
+</div>
+
+<div id="dropOverlay" hidden><div>Drop to open</div></div>
+<div id="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

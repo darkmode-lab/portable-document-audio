@@ -1,0 +1,9 @@
+kokoro-onnx==0.6.1
+onnxruntime==1.32.0
+numpy==2.5.5
+soundfile==0.14.0
+pymupdf==2.2
+python-docx==1.2.0
+ebooklib==0.21
+beautifulsoup4==4.15.0
+lxml==6.2.1
